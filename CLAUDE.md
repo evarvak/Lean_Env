@@ -43,6 +43,10 @@ Projects/<Name>/
   routine, `sorry` it and move on. Spend the effort on the steps that are actually confusing.
 - **Check Mathlib first** (via `exact?`, `apply?`, or searching `.lake/packages/mathlib`) before
   writing an axiom or definition. Something Mathlib already has costs nothing to trust.
+- **Missing theories:** when Mathlib lacks a whole theory (for example VHS), declare an `opaque` predicate
+  and axiomatize only the properties we use. Mark it as a black box in its docstring and in NOTES.md.
+  This setup is always consistent (interpreting the predicate as `False` satisfies every axiom), but
+  the predicate is only as strong as the axioms we have written about it.
 - `#print axioms Foo` lists the papers and remaining `sorry`s (`sorryAx`) a result depends on.
 - Lean only checks statements against their hypotheses. Show the user new definitions and theorem
   statements before building on them, because correct statements are the whole point.
