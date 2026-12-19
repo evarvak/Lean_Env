@@ -1,0 +1,86 @@
+# Lean research environment
+
+This is Lean 4 + Mathlib, used as an **aid to math research**, not for ground-up formalization.
+The compiler checks that the reasoning is sound. We spend our effort on getting definitions and
+statements right, and we `sorry` everything else freely.
+
+## Layout
+
+```
+lakefile.toml, lean-toolchain     # Mathlib pinned to one release, shared by all projects
+Common/                           # definitions/lemmas reused across projects
+Projects/<Name>/
+  NOTES.md                        # working memory for the project (see below). READ FIRST.
+  Main.lean                       # ONLY the target theorems
+  Defs.lean                       # definitions/structures (split into Defs/ when it grows)
+  Literature/<Author><Year>.lean  # cited results, one file per paper
+  Lemmas/<Topic>.lean             # our own intermediate lemmas
+  Approaches/<Letter>_<Name>.lean # one proof strategy per file: "Main follows from lemmas X, Y, Z"
+  Scratch.lean                    # experiments; nothing imports it
+```
+
+- `Main.lean` stays short enough for a human to read. Each target theorem is proved by `sorry`,
+  or by a one-line application of an approach's result.
+- Competing approaches can exist side by side. Each one is a checked reduction to its own `sorry`'d lemmas.
+- When an approach is a dead end, **delete its file**, and record it in NOTES.md with the commit
+  hash where the code still exists. Do not keep dead code in the tree.
+- Create subdirectories when a folder gets clunky, not before.
+- Module names follow paths: `Projects/Foo/Lemmas/Bar.lean` is `import Projects.Foo.Lemmas.Bar`.
+- Every `.lean` file under `Common/` and `Projects/` is built by `lake build`, so keep them compiling
+  (`sorry` is fine; errors are not).
+
+## `axiom` vs `sorry`
+
+- **`axiom`** = a result cited from the literature. Each one needs a docstring in this form:
+  ```lean
+  /-- [arXiv:2101.01234, Thm 3.2] (Smith 2021). <Any difference from the paper's statement,
+  e.g. "special case n = 2", or "none">. -/
+  axiom smith_bound ...
+  ```
+  Use a full bibliographic reference if there is no arXiv ID. State only as much generality as we
+  use. A mis-stated axiom can make everything provable.
+- **`sorry`** = our own claim that isn't proven yet. Use it liberally: if either of us thinks a step is
+  routine, `sorry` it and move on. Spend the effort on the steps that are actually confusing.
+- **Check Mathlib first** (via `exact?`, `apply?`, or searching `.lake/packages/mathlib`) before
+  writing an axiom or definition. Something Mathlib already has costs nothing to trust.
+- `#print axioms Foo` lists the papers and remaining `sorry`s (`sorryAx`) a result depends on.
+- Lean only checks statements against their hypotheses. Show the user new definitions and theorem
+  statements before building on them, because correct statements are the whole point.
+
+## NOTES.md: project working memory
+
+The **minimum** that an agent with no context needs to know: what we're proving, where things are,
+what to try, and what not to try. It is not documentation, and it is not a history (git holds the
+history). Keep it to about one or two screens. **Update it whenever the state changes, and prune it every time
+you touch it**: remove finished tasks, stale ideas, and anything now obvious from the code.
+
+Template:
+
+```markdown
+# <Project name>
+
+## Goal
+<Main theorem(s) in one or two sentences of plain math.> → `Main.lean`
+
+## Where things are
+- <math term / result> → `File.lean` (`lean_name`)
+- Cited: <Author Year, short description> → `Literature/AuthorYear.lean`
+
+## Current approach / status
+<Which approach is active, which `sorry`s it reduces to, and which one is the bottleneck.>
+
+## Ideas to try
+- <Idea>: <one line on why it might work>
+
+## Dead ends
+- <Approach>: <what we tried and *why* it fails, specific enough that nobody retries it>. (commit `abc1234`)
+```
+
+## Commands
+
+- `lake build`: check everything. `lake env lean Projects/Foo/Scratch.lean`: check one file.
+- `lake exe cache get`: re-download prebuilt Mathlib (after changing the Mathlib version).
+- Don't bump the Mathlib version without asking. It can break existing files.
+- Windows: never create `.lean` files with PowerShell `Set-Content`/`Out-File`. They add a UTF-8 BOM,
+  which Lean rejects ("expected token" at 1:0). Use the Write tool.
+- Files are plain Lean (no `module` header). `allowNonModules` in the lakefile silences Mathlib's warning about this.
