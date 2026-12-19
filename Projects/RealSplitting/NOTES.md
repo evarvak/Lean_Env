@@ -22,15 +22,19 @@ Keep the VHS hypothesis in the statement even if the proof doesn't use it: it sh
   `Representation.Equiv` (isomorphism), `Representation.prod` (⊕). The endomorphism ring of a simple
   module is a division ring (`Module.End` instance).
 - Sorry'd basics → `Lemmas/Basic.lean`: V_ℂ ≅ conj(V_ℂ); complexification of an irreducible real rep is semisimple.
+- Sorry'd facts about End_Γ → `Lemmas/Endomorphisms.lean`: dim End_Γ(V_ℂ) = dim End_Γ(V);
+  semisimple + dim End = 1 ⇒ irreducible; dim End(U⊕U) = 4·dim End(U); ≅ preserves dim End; U⊕W ≅ U⊕W'.
 
 ## Current approach / status
-Environment set up, no approach started. `Approaches/` is empty.
+**Approach A (Schur + Frobenius)** → `Approaches/A_SchurFrobenius.lean`. `prop_2_2` in Main applies it
+(does not use the VHS hypothesis). The case split on End_Γ(V) ∈ {ℝ, ℂ, ℍ} is fully checked; it reduces to
+- `complex_structure_splits_complexification` (the real content: V with an invariant J is a complex
+  irreducible rep U, V_ℂ ≅ U ⊕ Ū, and an anticommuting K gives U ≅ Ū), and
+- the routine `sorry`s in `Lemmas/`. Next is to break the key construction into smaller steps (this
+  needs a type "V with ℂ-structure via J").
 
 ## Ideas to try
-- **Schur + Frobenius, no Hodge theory**: D = End_Γ(V_ℝ) is a real division algebra, so D ∈ {ℝ, ℂ, ℍ}.
-  Then End_Γ(V_ℂ) = D ⊗ ℂ ∈ {ℂ, ℂ×ℂ, M₂(ℂ)} should determine the type. If this works, the VHS
-  hypothesis is unnecessary once V_ℝ is irreducible. Worth confirming that this is really true.
-- **Polarization**: restrict q to an irreducible U ⊆ V_ℂ and compare it with the Hermitian form
+- **Polarization** (the paper's proof; to formalize as Approach B later): restrict q to an irreducible U ⊆ V_ℂ and compare it with the Hermitian form
   from Deligne. This gives an antilinear σ: U → U with σ² a scalar (Schur), and the sign of the scalar
   should separate real from quaternionic type. Needs positivity information that the black box
   does not provide yet.
