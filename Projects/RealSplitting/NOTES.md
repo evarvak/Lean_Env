@@ -4,6 +4,7 @@
 [arXiv:2504.21740, Prop 2.2] If V_ℝ is an irreducible real local system underlying a polarizable
 ℝ-VHS, then V_ℂ is of real type (irreducible), complex type (U ⊕ Ū with U ≇ Ū), or quaternionic
 type (U ⊕ U). → `Main.lean` (`prop_2_2`)
+Keep the VHS hypothesis in the statement even if the proof doesn't use it: it shows the result applies in our setting.
 
 ## Where things are
 - Local systems are modeled as representations of an arbitrary group Γ (= π₁): Mathlib `Representation ℝ Γ V`.
