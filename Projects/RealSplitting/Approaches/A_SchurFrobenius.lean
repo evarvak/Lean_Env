@@ -49,15 +49,17 @@ lemma complex_structure_splits_complexification (ρ : Representation ℝ Γ V)
         Nonempty (Representation.Equiv σ (conjRep σ))) := by
   sorry
 
-theorem real_type_of_real_endomorphisms (ρ : Representation ℝ Γ V) (hirr : ρ.IsIrreducible)
-    (e : IntertwiningMap ρ ρ ≃ₐ[ℝ] ℝ) : IsRealType ρ := by
+/-- If End_Γ(V) = ℝ (only scalars commute with Γ), then V_ℂ is irreducible.
+Only uses dim End_Γ(V) = 1. -/
+theorem real_type_if_endomorphism_algebra_is_R (ρ : Representation ℝ Γ V)
+    (hirr : ρ.IsIrreducible) (h : Module.finrank ℝ (IntertwiningMap ρ ρ) = 1) : IsRealType ρ := by
   unfold IsRealType
   apply semisimple_with_scalar_endomorphisms_is_irreducible
   · exact complexification_of_irreducible_is_semisimple ρ hirr
-  · rw [complexification_preserves_endomorphism_dimension, e.toLinearEquiv.finrank_eq,
-      Module.finrank_self]
+  · rw [complexification_preserves_endomorphism_dimension, h]
 
-theorem complex_type_of_complex_endomorphisms (ρ : Representation ℝ Γ V) (hirr : ρ.IsIrreducible)
+/-- If End_Γ(V) ≅ ℂ, then V_ℂ ≅ U ⊕ Ū with U irreducible and U ≇ Ū. -/
+theorem complex_type_if_endomorphism_algebra_is_C (ρ : Representation ℝ Γ V) (hirr : ρ.IsIrreducible)
     (e : IntertwiningMap ρ ρ ≃ₐ[ℝ] ℂ) : IsComplexType ρ := by
   have hJ : e.symm Complex.I * e.symm Complex.I = -1 := by
     rw [← map_mul, Complex.I_mul_I, map_neg, map_one]
@@ -71,7 +73,8 @@ theorem complex_type_of_complex_endomorphisms (ρ : Representation ℝ Γ V) (hi
     IsIrreducible.finrank_intertwiningMap_self] at h
   omega
 
-theorem quaternionic_type_of_quaternionic_endomorphisms (ρ : Representation ℝ Γ V)
+/-- If End_Γ(V) ≅ ℍ, then V_ℂ ≅ U ⊕ U with U irreducible. -/
+theorem quaternionic_type_if_endomorphism_algebra_is_H (ρ : Representation ℝ Γ V)
     (hirr : ρ.IsIrreducible) (e : IntertwiningMap ρ ρ ≃ₐ[ℝ] ℍ[ℝ]) : IsQuaternionicType ρ := by
   let i : ℍ[ℝ] := ⟨0, 1, 0, 0⟩
   let j : ℍ[ℝ] := ⟨0, 0, 1, 0⟩
@@ -91,8 +94,10 @@ theorem irreducible_real_rep_has_real_complex_or_quaternionic_type
     (ρ : Representation ℝ Γ V) (hirr : ρ.IsIrreducible) :
     IsRealType ρ ∨ IsComplexType ρ ∨ IsQuaternionicType ρ := by
   rcases endomorphisms_of_irreducible_are_real_complex_or_quaternions ρ hirr with h | h | h
-  · obtain ⟨e⟩ := h; exact Or.inl (real_type_of_real_endomorphisms ρ hirr e)
-  · obtain ⟨e⟩ := h; exact Or.inr (Or.inl (complex_type_of_complex_endomorphisms ρ hirr e))
-  · obtain ⟨e⟩ := h; exact Or.inr (Or.inr (quaternionic_type_of_quaternionic_endomorphisms ρ hirr e))
+  · obtain ⟨e⟩ := h
+    exact Or.inl (real_type_if_endomorphism_algebra_is_R ρ hirr
+      (by rw [e.toLinearEquiv.finrank_eq, Module.finrank_self]))
+  · obtain ⟨e⟩ := h; exact Or.inr (Or.inl (complex_type_if_endomorphism_algebra_is_C ρ hirr e))
+  · obtain ⟨e⟩ := h; exact Or.inr (Or.inr (quaternionic_type_if_endomorphism_algebra_is_H ρ hirr e))
 
 end RealSplitting
