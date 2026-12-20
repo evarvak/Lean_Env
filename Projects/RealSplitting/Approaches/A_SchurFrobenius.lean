@@ -1,5 +1,6 @@
 import Projects.RealSplitting.Lemmas.Basic
 import Projects.RealSplitting.Lemmas.Endomorphisms
+import Projects.RealSplitting.Lemmas.ComplexStructure
 import Projects.RealSplitting.Literature.Frobenius1878
 
 /-!
@@ -47,7 +48,12 @@ lemma complex_structure_splits_complexification (ρ : Representation ℝ Γ V)
       Nonempty (Representation.Equiv (complexify ρ) (σ.prod (conjRep σ))) ∧
       ((∃ K : IntertwiningMap ρ ρ, K * K = -1 ∧ J * K = -(K * J)) →
         Nonempty (Representation.Equiv σ (conjRep σ))) := by
-  sorry
+  -- U = (V, J), see `Lemmas/ComplexStructure.lean`.
+  refine ⟨WithJ ρ J hJ, inferInstance, inferInstance, inferInstance, repWithJ J hJ,
+    rep_with_complex_structure_is_irreducible J hJ hirr,
+    complexification_splits_along_complex_structure J hJ, ?_⟩
+  rintro ⟨K, hK, hJK⟩
+  exact anticommuting_structure_makes_rep_self_conjugate J hJ K hK hJK
 
 /-- If End_Γ(V) = ℝ (only scalars commute with Γ), then V_ℂ is irreducible.
 Only uses dim End_Γ(V) = 1. -/

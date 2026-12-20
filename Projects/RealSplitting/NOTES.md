@@ -27,11 +27,11 @@ Keep the VHS hypothesis in the statement even if the proof doesn't use it: it sh
 
 ## Current approach / status
 **Approach A (Schur + Frobenius)** → `Approaches/A_SchurFrobenius.lean`. `prop_2_2` in Main applies it
-(does not use the VHS hypothesis). The case split on End_Γ(V) ∈ {ℝ, ℂ, ℍ} is fully checked; it reduces to
-- `complex_structure_splits_complexification` (the real content: V with an invariant J is a complex
-  irreducible rep U, V_ℂ ≅ U ⊕ Ū, and an anticommuting K gives U ≅ Ū), and
-- the routine `sorry`s in `Lemmas/`. Next is to break the key construction into smaller steps (this
-  needs a type "V with ℂ-structure via J").
+(does not use the VHS hypothesis). The approach file itself has no `sorry`s. What remains are
+routine `sorry`s in `Lemmas/` and `Defs.lean`.
+- U = "V with i acting by J" → `Lemmas/ComplexStructure.lean` (`WithJ`, `repWithJ`).
+  Anticommuting K ⇒ U ≅ Ū is proved (`anticommuting_structure_makes_rep_self_conjugate`).
+  Still `sorry`: U irreducible, V_ℂ ≅ U ⊕ Ū, dim_ℂ U finite.
 
 ## Ideas to try
 - **Polarization** (the paper's proof; to formalize as Approach B later): restrict q to an irreducible U ⊆ V_ℂ and compare it with the Hermitian form
