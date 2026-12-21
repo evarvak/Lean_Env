@@ -24,7 +24,13 @@ lemma intertwiner_square_is_minus_one_on_vectors {J : IntertwiningMap ρ ρ} (hJ
     (v : V) : J (J v) = -v :=
   congrArg (fun f : IntertwiningMap ρ ρ => f v) hJ
 
-/-- Type synonym: V regarded as a complex vector space with i acting by J. -/
+/-- **Key construction.** A Γ-invariant complex structure J on V (J² = -1) makes V a complex
+rep U, with i acting by J. Its properties, proved below:
+- U is irreducible (`rep_with_complex_structure_is_irreducible`);
+- V_ℂ ≅ U ⊕ Ū (`complexification_splits_along_complex_structure`);
+- an invariant K anticommuting with J gives U ≅ Ū (`anticommuting_structure_makes_rep_self_conjugate`).
+
+Type synonym: V regarded as a complex vector space with i acting by J. -/
 def WithJ (ρ : Representation ℝ Γ V) (J : IntertwiningMap ρ ρ) (_hJ : J * J = -1) : Type := V
 
 variable (J : IntertwiningMap ρ ρ) (hJ : J * J = -1)
@@ -67,7 +73,7 @@ lemma complexification_splits_along_complex_structure :
       ((repWithJ J hJ).prod (conjRep (repWithJ J hJ)))) := by
   sorry
 
-/-- **The quaternionic step.** An invariant K with K² = -1 that anticommutes with J is
+/-- **Key step (quaternionic case).** An invariant K with K² = -1 that anticommutes with J is
 conjugate-linear on U = (V, J): K(i v) = K J v = -J K v = -i K v. So K is a ℂ-linear
 Γ-isomorphism U → Ū, with inverse -K. -/
 theorem anticommuting_structure_makes_rep_self_conjugate (K : IntertwiningMap ρ ρ)

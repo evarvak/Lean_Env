@@ -35,26 +35,6 @@ theorem endomorphisms_of_irreducible_are_real_complex_or_quaternions
   · obtain ⟨e⟩ := h; exact Or.inr (Or.inl ⟨E.trans e⟩)
   · obtain ⟨e⟩ := h; exact Or.inr (Or.inr ⟨E.trans e⟩)
 
-/-- **Key construction.** A Γ-invariant complex structure J on V makes V a complex rep U
-(i acts by J). Then
-- U is irreducible: its ℂ-subreps are in particular ℝ-subreps of V;
-- V_ℂ ≅ U ⊕ Ū: split V_ℂ into the ±i-eigenspaces of J ⊗ 1;
-- an invariant K with K² = -1 that anticommutes with J is an antilinear Γ-automorphism of U,
-  so U ≅ Ū. -/
-lemma complex_structure_splits_complexification (ρ : Representation ℝ Γ V)
-    (hirr : ρ.IsIrreducible) (J : IntertwiningMap ρ ρ) (hJ : J * J = -1) :
-    ∃ (U : Type) (_ : AddCommGroup U) (_ : Module ℂ U) (_ : FiniteDimensional ℂ U)
-      (σ : Representation ℂ Γ U), σ.IsIrreducible ∧
-      Nonempty (Representation.Equiv (complexify ρ) (σ.prod (conjRep σ))) ∧
-      ((∃ K : IntertwiningMap ρ ρ, K * K = -1 ∧ J * K = -(K * J)) →
-        Nonempty (Representation.Equiv σ (conjRep σ))) := by
-  -- U = (V, J), see `Lemmas/ComplexStructure.lean`.
-  refine ⟨WithJ ρ J hJ, inferInstance, inferInstance, inferInstance, repWithJ J hJ,
-    rep_with_complex_structure_is_irreducible J hJ hirr,
-    complexification_splits_along_complex_structure J hJ, ?_⟩
-  rintro ⟨K, hK, hJK⟩
-  exact anticommuting_structure_makes_rep_self_conjugate J hJ K hK hJK
-
 /-- If End_Γ(V) = ℝ (only scalars commute with Γ), then V_ℂ is irreducible.
 Only uses dim End_Γ(V) = 1. -/
 theorem real_type_if_endomorphism_algebra_is_R (ρ : Representation ℝ Γ V)
@@ -69,10 +49,13 @@ theorem complex_type_if_endomorphism_algebra_is_C (ρ : Representation ℝ Γ V)
     (e : IntertwiningMap ρ ρ ≃ₐ[ℝ] ℂ) : IsComplexType ρ := by
   have hJ : e.symm Complex.I * e.symm Complex.I = -1 := by
     rw [← map_mul, Complex.I_mul_I, map_neg, map_one]
-  obtain ⟨U, iU, mU, fU, σ, hσ, ⟨φ⟩, -⟩ := complex_structure_splits_complexification ρ hirr _ hJ
-  refine ⟨U, iU, mU, fU, σ, hσ, ⟨fun ψ => ?_⟩, ⟨φ⟩⟩
+  -- U = (V, J) with J = e⁻¹(i)
+  have hσ := rep_with_complex_structure_is_irreducible _ hJ hirr
+  obtain ⟨φ⟩ := complexification_splits_along_complex_structure _ hJ
+  refine ⟨_, _, _, inferInstance, repWithJ _ hJ, hσ,
+    ⟨fun ψ => ?_⟩, ⟨φ⟩⟩
   -- If U ≅ Ū then V_ℂ ≅ U ⊕ U, so dim End_Γ(V_ℂ) = 4 · 1. But it equals dim_ℝ ℂ = 2.
-  obtain ⟨χ⟩ := sum_with_isomorphic_reps_is_isomorphic σ ψ.symm
+  obtain ⟨χ⟩ := sum_with_isomorphic_reps_is_isomorphic (repWithJ _ hJ) ψ.symm
   have h := isomorphic_reps_have_equal_endomorphism_dimension (φ.trans χ)
   rw [complexification_preserves_endomorphism_dimension, e.toLinearEquiv.finrank_eq,
     Complex.finrank_real_complex, endomorphisms_of_double_have_four_times_dimension,
@@ -87,13 +70,15 @@ theorem quaternionic_type_if_endomorphism_algebra_is_H (ρ : Representation ℝ 
   have hi : i * i = -1 := by ext <;> simp [i]
   have hj : j * j = -1 := by ext <;> simp [j]
   have hij : i * j = -(j * i) := by ext <;> simp [i, j]
-  obtain ⟨U, iU, mU, fU, σ, hσ, ⟨φ⟩, hK⟩ := complex_structure_splits_complexification ρ hirr
-    (e.symm i) (by rw [← map_mul, hi, map_neg, map_one])
-  obtain ⟨ψ⟩ := hK ⟨e.symm j, by rw [← map_mul, hj, map_neg, map_one],
-    by rw [← map_mul, ← map_mul, hij, map_neg]⟩
+  -- U = (V, J) with J = e⁻¹(i); K = e⁻¹(j) anticommutes with J, so U ≅ Ū.
+  have hJ : e.symm i * e.symm i = -1 := by rw [← map_mul, hi, map_neg, map_one]
+  obtain ⟨φ⟩ := complexification_splits_along_complex_structure _ hJ
+  obtain ⟨ψ⟩ := anticommuting_structure_makes_rep_self_conjugate _ hJ (e.symm j)
+    (by rw [← map_mul, hj, map_neg, map_one]) (by rw [← map_mul, ← map_mul, hij, map_neg])
   -- V_ℂ ≅ U ⊕ Ū ≅ U ⊕ U
-  obtain ⟨χ⟩ := sum_with_isomorphic_reps_is_isomorphic σ ψ.symm
-  exact ⟨U, iU, mU, fU, σ, hσ, ⟨φ.trans χ⟩⟩
+  obtain ⟨χ⟩ := sum_with_isomorphic_reps_is_isomorphic (repWithJ _ hJ) ψ.symm
+  exact ⟨_, _, _, inferInstance, repWithJ _ hJ,
+    rep_with_complex_structure_is_irreducible _ hJ hirr, ⟨φ.trans χ⟩⟩
 
 /-- Prop 2.2 without the VHS hypothesis. -/
 theorem irreducible_real_rep_has_real_complex_or_quaternionic_type
