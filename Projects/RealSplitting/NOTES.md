@@ -39,5 +39,5 @@ routine `sorry`s in `Lemmas/` and `Defs.lean`.
   should separate real from quaternionic type. Needs positivity information that the black box
   does not provide yet.
 
-## Dead ends
+## Stuck
 (none yet)
